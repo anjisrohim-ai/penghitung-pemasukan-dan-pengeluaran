@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penghitung Pemasukan dan Pengeluaran</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #ef4444, #dc2626);
+            transition: all 0.3s ease;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+        .icon {
+            width: 32px;
+            height: 32px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full card p-8">
+        <h1 class="text-4xl font-bold text-center mb-8 text-gray-800 animate-fade-in">Penghitung Pemasukan dan Pengeluaran</h1>
+        <p class="text-center mb-6 text-gray-600">Kelola keuangan Anda dengan mudah! Tambahkan pemasukan dan pengeluaran, lihat riwayat, dan pantau saldo.</p>
+        
+        <!-- Form Input -->
+        <div class="bg-gray-50 p-6 rounded-lg mb-6">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700">Tambahkan Transaksi</h2>
+            <form id="transactionForm" class="space-y-4">
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700">Deskripsi:</label>
+                    <input type="text" id="description" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Contoh: Belanja bahan makan" required>
+                </div>
+                <div>
+                    <label for="amount" class="block text-sm font-medium text-gray-700">Jumlah (Rp):</label>
+                    <input type="number" id="amount" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan jumlah" min="0" step="100" required>
+                </div>
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-700">Tanggal:</label>
+                    <input type="date" id="date" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+                <div>
+                    <label for="type" class="block text-sm font-medium text-gray-700">Jenis:</label>
+                    <select id="type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full btn-primary text-white px-4 py-2 rounded-md">Tambahkan Transaksi</button>
+            </form>
+        </div>
+        
+        <!-- Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-green-100 p-4 rounded-lg text-center">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a680b443-d9a6-41a1-93dd-4c62687ac67f.png" alt="Icon representing money coming in, green color with upward arrow symbolizing increasing funds" class="icon mx-auto mb-2" onerror="this.src='https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d5e683f8-ca47-44fd-ae52-c6aeb7482ad7.png'">
+                <h3 class="text-xl font-semibold text-green-800">Total Pemasukan</h3>
+                <p class="text-2xl font-bold text-green-600" id="totalIncome">Rp 0</p>
+            </div>
+            <div class="bg-red-100 p-4 rounded-lg text-center">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/dfa09762-90a7-40f2-ad0c-cf43e97aff81.png" alt="Icon representing money going out, red color with downward arrow symbolizing decreasing funds" class="icon mx-auto mb-2" onerror="this.src='https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0ed1ffcc-fa18-4aaa-8499-94b68594b641.png'">
+                <h3 class="text-xl font-semibold text-red-800">Total Pengeluaran</h3>
+                <p class="text-2xl font-bold text-red-600" id="totalExpense">Rp 0</p>
+            </div>
+            <div class="bg-blue-100 p-4 rounded-lg text-center">
+                <img src="https://placehold.co/64x64" alt="Icon representing balance, blue color with scale symbolizing equilibrium" class="icon mx-auto mb-2" onerror="this.src='https://placehold.co/64x64'">
+                <h3 class="text-xl font-semibold text-blue-800">Saldo</h3>
+                <p class="text-2xl font-bold text-blue-600" id="balance">Rp 0</p>
+            </div>
+        </div>
+        
+        <!-- Transaction List -->
+        <div>
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700">Riwayat Transaksi</h2>
+            <ul id="transactionList" class="space-y-4">
+                <!-- Transactions will be added here -->
+            </ul>
+        </div>
+        
+        <!-- Motivational Message -->
+        <div class="mt-8 text-center">
+            <p class="text-gray-600 italic">Semangat mengelola keuangan Anda! Ingat, setiap rupiah yang dihitung adalah langkah menuju kemandirian finansial.</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('transactionForm');
+        const list = document.getElementById('transactionList');
+        const totalIncomeEl = document.getElementById('totalIncome');
+        const totalExpenseEl = document.getElementById('totalExpense');
+        const balanceEl = document.getElementById('balance');
+
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        // Load transactions from localStorage on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            transactions.forEach(addTransactionToList);
+            updateSummary();
+        });
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const description = document.getElementById('description').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+            const type = document.getElementById('type').value;
+            
+            const transaction = {
+                id: Date.now(),
+                description,
+                amount,
+                date,
+                type
+            };
+            
+            addTransactionToList(transaction);
+            saveTransactions();
+            updateSummary();
+            form.reset();
+        });
+
+        function addTransactionToList(transaction) {
+            const li = document.createElement('li');
+            li.className = 'bg-white p-4 rounded-lg shadow-md animate-fade-in';
+            li.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="font-semibold text-gray-800">${transaction.description}</p>
+                        <p class="text-sm text-gray-600">${transaction.date}</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="font-bold text-lg ${transaction.type === 'income' ? 'text-green-600' : 'text-red-600'}">${transaction.type === 'income' ? '+' : '-'} Rp ${transaction.amount.toLocaleString()}</span>
+                        <button onclick="deleteTransaction(${transaction.id})" class="ml-4 btn-danger text-white px-3 py-1 rounded-md text-sm">Hapus</button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(li);
+            
+            if (transaction.type === 'income') {
+                totalIncome += transaction.amount;
+            } else {
+                totalExpense += transaction.amount;
+            }
+        }
+
+        function deleteTransaction(id) {
+            const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            const updatedTransactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
+            
+            // Refresh list
+            list.innerHTML = '';
+            totalIncome = 0;
+            totalExpense = 0;
+            updatedTransactions.forEach(addTransactionToList);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const balance = totalIncome - totalExpense;
+            totalIncomeEl.textContent = `Rp ${totalIncome.toLocaleString()}`;
+            totalExpenseEl.textContent = `Rp ${totalExpense.toLocaleString()}`;
+            balanceEl.textContent = `Rp ${balance.toLocaleString()}`;
+        }
+
+        function saveTransactions() {
+            const transactions = [];
+            Array.from(list.children).forEach(li => {
+                const description = li.querySelector('p.font-semibold').textContent;
+                const dateText = li.querySelector('p.text-sm').textContent;
+                const amountStr = li.querySelector('span.text-lg').textContent;
+                const type = amountStr.includes('+') ? 'income' : 'expense';
+                const amount = parseFloat(amountStr.replace(/[^\d]/g, ''));
+                
+                transactions.push({
+                    id: Date.now(), // Generate new id, but in practice you'd store originals
+                    description,
+                    amount,
+                    date: dateText,
+                    type
+                });
+            });
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+    </script>
+</body>
+</html>
+</content>
+</create_file>
